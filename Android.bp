@@ -36,6 +36,11 @@ cc_library {
     export_include_dirs: ["include"],
     local_include_dirs: ["include"],
 
+    shared_libs: [
+        "liblog",
+        "libutils",
+    ],
+
     target: {
         darwin: {
             enabled: false,
@@ -61,6 +66,35 @@ cc_library {
     cflags: ["-Werror", "-Wno-macro-redefined", "-DSUPPORT_IEC958"],
     export_include_dirs: ["include"],
     local_include_dirs: ["include"],
+
+    shared_libs: [
+        "liblog",
+        "libutils",
+    ],
+
+    target: {
+        darwin: {
+            enabled: false,
+        },
+    },
+
+    system_shared_libs: ["libc","libdl"],
+}
+
+cc_library {
+    name: "libsndcardparser",
+    vendor: true,
+    srcs: [
+        "snd_card_parser.c",
+    ],
+    cflags: ["-Werror", "-Wno-macro-redefined", "-Wno-unused-parameter"],
+    export_include_dirs: ["include"],
+    local_include_dirs: ["include"],
+
+    shared_libs: [
+        "liblog",
+        "libutils",
+    ],
 
     target: {
         darwin: {
@@ -111,5 +145,40 @@ cc_binary {
     srcs: ["tinypcminfo.c"],
     shared_libs: ["libtinyalsa"],
     cflags: ["-Werror"],
+}
+
+prebuilt_etc {
+    name: "asound.conf",
+    src: "plugin/conf/asound.conf",
+    vendor: true,
+}
+
+prebuilt_etc {
+    name: "alsa.conf",
+    src: "plugin/conf/alsa/alsa.conf",
+    vendor: true,
+    relative_install_path: "alsa"
+}
+
+cc_prebuilt_library_shared {
+    name: "librkplugin",
+    compile_multilib: "both",
+    vendor: true,
+
+    multilib: {
+        lib32: {
+            srcs: ["plugin/lib/librkplugin.so"],
+        },
+        lib64: {
+            srcs: ["plugin/lib64/librkplugin.so"],
+        },
+    },
+
+    required: [
+        "asound.conf",
+        "alsa.conf",
+    ],
+    shared_libs: ["liblog", "libutils", "libtinyalsa"],
+    installable: true,
 }
 

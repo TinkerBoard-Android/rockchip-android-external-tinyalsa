@@ -32,6 +32,7 @@
 #define __SND_CARD_UTILS_H__
 
 #include <dlfcn.h>
+#include <utils/Log.h>
 
 struct snd_node {
     void *card_node;
