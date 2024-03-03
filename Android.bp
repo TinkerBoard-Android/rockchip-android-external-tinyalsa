@@ -161,16 +161,16 @@ prebuilt_etc {
 }
 
 cc_prebuilt_library_shared {
-    name: "librkplugin",
+    name: "libvirtualcard",
     compile_multilib: "both",
     vendor: true,
 
     multilib: {
         lib32: {
-            srcs: ["plugin/lib/librkplugin.so"],
+            srcs: ["plugin/lib/libvirtualcard.so"],
         },
         lib64: {
-            srcs: ["plugin/lib64/librkplugin.so"],
+            srcs: ["plugin/lib64/libvirtualcard.so"],
         },
     },
 
