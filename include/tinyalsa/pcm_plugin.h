@@ -99,7 +99,6 @@ struct pcm_plugin {
     void *priv;
 
     unsigned int state;
-    void *rkpcm;
 };
 
 #endif /* end of __PCM_PLUGIN_H__ */

@@ -34,50 +34,90 @@
 #include <string.h>
 #include "snd_utils.h"
 
-#define DSHARE_LIB_NAME     "librkplugin.so"
+#define ROCKCHIP_PLUGIN_LIB     "libvirtualcard.so"
+
+struct dev_node {
+    char *name;
+    int device;
+
+    char *so_name;
+};
 
 struct card_node {
+    // Official definition ?
     struct card *next;
     char *indexstr;
     char *name;
     char *device_name;
-};
 
-struct dev_node {
-
-    char *name;
+    unsigned int card;
+    struct dev_node *dev;
 };
 
 void* snd_card_def_get_card (unsigned int card)
 {
-    struct card_node *node;
-    node = calloc(1, sizeof(struct card_node));
-    if (!node)
+    struct card_node *cnode;
+
+    cnode = calloc(1, sizeof(struct card_node));
+    if (!cnode)
         return NULL;
 
-    return node;
+    cnode->dev = calloc(1, sizeof(struct dev_node));
+    if (!cnode) {
+        free(cnode);
+        return cnode;
+    }
+
+    cnode->card = card;
+    return cnode;
 }
 
 void snd_card_def_put_card (void *card)
 {
-    if (card != NULL)
-        free(card);
+    struct card_node *cnode = (struct card_node *)card;
+
+    if (cnode == NULL)
+        return ;
+
+    if (cnode->dev) {
+        free(cnode->dev->so_name);
+        free(cnode->dev->name);
+        free(cnode->dev);
+    }
+
+    if (cnode != NULL)
+        free(cnode);
 
     return ;
 }
 
 void* snd_card_def_get_node (void *card, unsigned int id, int type)
 {
-    struct dev_node *node;
+    struct dev_node *dnode = NULL;
+    struct card_node *cnode = (struct card_node *)card;
 
-    node = calloc(1, sizeof(struct dev_node));
-    if (!node)
-        return NULL;
+    switch (type) {
+        case NODE_PCM: {
+            dnode = cnode->dev;
 
-    node->name = calloc(1, strlen(DSHARE_LIB_NAME) +1);
-    strncpy(node->name, DSHARE_LIB_NAME, strlen(DSHARE_LIB_NAME));
+            dnode->device = id;
+            dnode->name = calloc(1, strlen("dev:00") + 1);
+            sprintf(dnode->name, "dev:%d", id);
 
-    return node;
+            dnode->so_name = calloc(1, strlen(ROCKCHIP_PLUGIN_LIB) + 1);
+            strncpy(dnode->so_name, ROCKCHIP_PLUGIN_LIB, strlen(ROCKCHIP_PLUGIN_LIB));
+        }break;
+
+        case NODE_MIXER:
+            // mixer don't need open virtual node
+            break;
+
+        default:
+            // Unknown type
+            break;
+    }
+
+    return dnode;
 }
 
 int snd_card_def_get_int (void *node, const char *prop, int *val)
@@ -93,9 +133,14 @@ int snd_card_def_get_int (void *node, const char *prop, int *val)
 
 int snd_card_def_get_str (void *node, const char *prop, char **val)
 {
-    struct dev_node *n = (struct dev_node *)node;
+    struct dev_node *dnode = (struct dev_node *)node;
 
-    *val = n->name;
+    if (strcmp("so-name", prop) == 0)
+        *val = dnode->so_name;
+    else if (strcmp("name", prop) == 0)
+        *val = dnode->name;
+    else
+        *val = NULL;
+
     return 0;
 }
-
