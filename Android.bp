@@ -83,7 +83,8 @@ cc_library {
 
 cc_library {
     name: "libsndcardparser",
-    vendor: true,
+    vendor_available: true,
+
     srcs: [
         "snd_card_parser.c",
     ],
@@ -163,7 +164,7 @@ prebuilt_etc {
 cc_prebuilt_library_shared {
     name: "libvirtualcard",
     compile_multilib: "both",
-    vendor: true,
+    vendor_available: true,
 
     multilib: {
         lib32: {
