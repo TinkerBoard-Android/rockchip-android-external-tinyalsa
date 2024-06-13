@@ -35,6 +35,7 @@
 #include "snd_utils.h"
 
 #define ROCKCHIP_PLUGIN_LIB     "libvirtualcard.so"
+#define ROCKCHIP_PLUGIN_CARD_ID 100
 
 struct dev_node {
     char *name;
@@ -57,6 +58,9 @@ struct card_node {
 void* snd_card_def_get_card (unsigned int card)
 {
     struct card_node *cnode;
+
+    if (card < ROCKCHIP_PLUGIN_CARD_ID)
+        return NULL;
 
     cnode = calloc(1, sizeof(struct card_node));
     if (!cnode)
