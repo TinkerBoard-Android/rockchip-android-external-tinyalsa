@@ -148,19 +148,6 @@ cc_binary {
     cflags: ["-Werror"],
 }
 
-prebuilt_etc {
-    name: "asound.conf",
-    src: "plugin/conf/asound.conf",
-    vendor: true,
-}
-
-prebuilt_etc {
-    name: "alsa.conf",
-    src: "plugin/conf/alsa/alsa.conf",
-    vendor: true,
-    relative_install_path: "alsa"
-}
-
 cc_prebuilt_library_shared {
     name: "libvirtualcard",
     compile_multilib: "both",
@@ -175,10 +162,6 @@ cc_prebuilt_library_shared {
         },
     },
 
-    required: [
-        "asound.conf",
-        "alsa.conf",
-    ],
     shared_libs: ["liblog", "libutils", "libtinyalsa"],
     installable: true,
 }
