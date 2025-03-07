@@ -147,22 +147,3 @@ cc_binary {
     shared_libs: ["libtinyalsa"],
     cflags: ["-Werror"],
 }
-
-cc_prebuilt_library_shared {
-    name: "libvirtualcard",
-    compile_multilib: "both",
-    vendor_available: true,
-
-    multilib: {
-        lib32: {
-            srcs: ["plugin/lib/libvirtualcard.so"],
-        },
-        lib64: {
-            srcs: ["plugin/lib64/libvirtualcard.so"],
-        },
-    },
-
-    shared_libs: ["liblog", "libutils", "libtinyalsa"],
-    installable: true,
-}
-
